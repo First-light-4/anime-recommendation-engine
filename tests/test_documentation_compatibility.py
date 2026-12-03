@@ -8,10 +8,10 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_documented_default_matches_registry_and_notebook05():
+def test_documented_default_matches_registry_and_notebook05(notebook_text):
     registry = json.loads((ROOT / "configs/model_versions.json").read_text(encoding="utf-8"))
     assert registry["default_version"] == "10k"
-    nb = json.loads((ROOT / "notebooks/05_yummyanime_recommendations.ipynb").read_text(encoding="utf-8"))
+    nb = json.loads(notebook_text(ROOT / "notebooks/05_yummyanime_recommendations.ipynb"))
     values = {}
     for cell in nb["cells"]:
         if cell["cell_type"] != "code":

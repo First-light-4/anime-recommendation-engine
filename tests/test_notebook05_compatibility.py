@@ -10,7 +10,7 @@ NotebookClient = pytest.importorskip("nbclient").NotebookClient
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_notebook05_saved_models_switch_without_side_effects():
+def test_notebook05_saved_models_switch_without_side_effects(notebook_text):
     import json
     registry = json.loads((ROOT / "configs/model_versions.json").read_text(encoding="utf-8"))
     if not all((ROOT / entry["model_dir"] / "metadata.json").is_file() for entry in registry["versions"].values()):
@@ -18,7 +18,8 @@ def test_notebook05_saved_models_switch_without_side_effects():
     from anime_recommender.ingestion.training_data import file_sha256
     path = ROOT / "notebooks/05_yummyanime_recommendations.ipynb"
     before = file_sha256(path)
-    notebook = nbformat.read(path, as_version=4)
+    source = notebook_text(path)
+    notebook = nbformat.reads(source, as_version=4)
     setup = r'''
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -78,6 +79,6 @@ title_lookup.assert_called_once()
     NotebookClient(notebook, timeout=180, kernel_name="python3",
                    resources={"metadata": {"path": str(ROOT)}}).execute()
     assert file_sha256(path) == before
-    saved = nbformat.read(path, as_version=4)
+    saved = nbformat.reads(source, as_version=4)
     assert all(not c.get("outputs") and c.get("execution_count") is None
                for c in saved.cells if c.cell_type == "code")

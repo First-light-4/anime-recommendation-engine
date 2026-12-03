@@ -22,6 +22,10 @@ class YummyAnimeNetworkError(YummyAnimeError):
     pass
 
 
+class YummyAnimeTimeoutError(YummyAnimeNetworkError):
+    pass
+
+
 class YummyAnimeClient:
     """At most one HTTP attempt per call, no redirects or owner authorization."""
 
@@ -39,6 +43,9 @@ class YummyAnimeClient:
             response = requests.get(self.BASE_URL + path,
                 headers={"X-Application": self._token, "Accept": "application/json"},
                 timeout=self.timeout, allow_redirects=False)
+        except requests.Timeout:
+            self.request_log.append({"endpoint": label, "HTTP": None, "result": "timeout"})
+            raise YummyAnimeTimeoutError("API timeout; details omitted") from None
         except requests.RequestException:
             self.request_log.append({"endpoint": label, "HTTP": None, "result": "network error"})
             raise YummyAnimeNetworkError("API network/timeout error; details omitted") from None

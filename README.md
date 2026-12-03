@@ -307,3 +307,30 @@ training, evaluation, inference и franchise_metadata. Training использу
 [Artifact I/O и Registry](docs/ARE-009C-contracts-and-registry.md),
 [pipeline boundaries и artifact lifecycle](docs/ARE-009D-independent-pipelines.md).
 Unified CLI пока не реализован.
+
+## Recommendation REST API (ARE-010)
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[api,data,ml,models,dev]"
+# Добавьте собственный ARE_API_KEY в локальный .env; не публикуйте его.
+.venv\Scripts\python.exe -m uvicorn anime_recommender.api.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Swagger: `http://127.0.0.1:8000/docs`; OpenAPI: `/openapi.json`.
+`GET /health` проверяет процесс, `GET /ready` — default ALS 10k и локальные
+inference dependencies. Recommendation endpoints требуют заголовок `X-API-Key`:
+
+- `POST /v1/recommendations/from-history` — MAL history, полностью без сети.
+- `POST /v1/recommendations/by-nickname` — явная загрузка публичного профиля через
+  `YUMMYANIME_APPLICATION_TOKEN`, максимум три запроса без повторов.
+
+API переиспользует inference и franchise filtering, не обучает модели и не читает
+train/test interactions. Модели кэшируются в памяти, пользовательские истории — нет.
+При отсутствии локальных model artifacts возвращается 503, автоматической загрузки
+или переключения модели нет. Контракт, ошибки, безопасность и замеры:
+[ARE-010](docs/ARE-010-recommendation-api.md).
+
+Если локальные Notebook содержат отдельные исследовательские правки, полный
+regression suite можно проверить по опубликованным notebook contracts без изменения
+файлов: `python -m pytest --notebook-source=HEAD`. Обычный запуск pytest проверяет
+working versions. Режим HEAD читает Git blobs только в памяти.

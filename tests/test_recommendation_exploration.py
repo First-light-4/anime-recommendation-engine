@@ -180,10 +180,10 @@ def test_model_parameter_change_requires_explicit_retrain(workspace, monkeypatch
     ("", " TypedUser ", "TypedUser", True),
     ("  ", "", "First_Light", True),
 ])
-def test_notebook05_nickname_precedence(environment, entered, expected, prompted, monkeypatch):
+def test_notebook05_nickname_precedence(environment, entered, expected, prompted, monkeypatch, notebook_text):
     import os
     monkeypatch.setenv("YUMMYANIME_TEST_NICKNAME", environment)
-    notebook = json.loads((ROOT / "notebooks/05_yummyanime_recommendations.ipynb").read_text())
+    notebook = json.loads(notebook_text(ROOT / "notebooks/05_yummyanime_recommendations.ipynb"))
     cell = next(c for c in notebook["cells"] if c["cell_type"] == "code" and "nickname = (" in "".join(c["source"]))
     prompt = Mock(return_value=entered)
     namespace = {"os": os, "input": prompt}
@@ -243,9 +243,9 @@ def test_inference_loader_missing_models_has_pipeline_instruction(monkeypatch, t
         load_profile_workspace(tmp_path)
 
 
-def test_notebook04_has_no_profile_inference_and_both_are_output_free():
+def test_notebook04_has_no_profile_inference_and_both_are_output_free(notebook_text):
     for name in ["04_recommendation_models.ipynb", "05_yummyanime_recommendations.ipynb"]:
-        notebook = json.loads((ROOT / "notebooks" / name).read_text())
+        notebook = json.loads(notebook_text(ROOT / "notebooks" / name))
         code = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":
